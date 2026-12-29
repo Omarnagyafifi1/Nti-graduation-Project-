@@ -1,0 +1,114 @@
+project:
+  name: ImpactGraph
+  environment: development
+
+database:
+  engine: mssql
+  driver: "ODBC Driver 18 for SQL Server"
+  server: "localhost\\SQLEXPRESS"
+  database: ImpactGraph
+  schema: dbo
+
+  authentication:
+    type: windows
+    username: ""
+    password: ""
+
+  encrypt: true
+  trust_server_certificate: true
+  connection_timeout: 30
+
+generation:
+  total_records: 3000000
+  random_seed: 42
+  batch_size: 10000
+  parallel_workers: 4
+  deterministic: true
+
+  date_start: "2025-01-01"
+  date_end: "2026-12-31"
+
+  phone_number_format: local_egyptian
+
+  phone_number_prefixes:
+    - "010"
+    - "011"
+    - "012"
+    - "015"
+
+localization:
+  country: Egypt
+  country_code: EG
+  language: en
+  locale: en
+  geographic_identity: egyptian
+  timezone: Africa/Cairo
+
+  geography:
+    include_all_governorates: true
+    distribution_mode: population_weighted
+    ensure_all_governorates_covered: true
+    include_cities: true
+    include_districts: true
+    include_rural_areas: true
+    minimum_customers_per_governorate: 1
+    minimum_towers_per_governorate: 1
+    allow_equal_distribution: false
+
+data_quality:
+  enabled: true
+  issue_percentage: 30
+  allow_multiple_issues_per_record: true
+
+  categories:
+    missing_values:
+      enabled: true
+      weight: 20
+
+    invalid_values:
+      enabled: true
+      weight: 20
+
+    referential_integrity:
+      enabled: true
+      weight: 15
+
+    duplicates:
+      enabled: true
+      weight: 10
+
+    temporal_issues:
+      enabled: true
+      weight: 15
+
+    business_rule_violations:
+      enabled: true
+      weight: 20
+
+output:
+  format: parquet
+  directory: output/data
+  compression: snappy
+  include_header: true
+  generate_manifest: true
+  generate_dq_report: true
+  generate_geographic_report: true
+
+tables:
+  distribution_mode: weighted
+  counts: {}
+
+logging:
+  level: INFO
+  directory: logs
+
+scenarios:
+  incident_call_share: 0.08
+  incident_complaint_share: 0.75
+  breach_share: 0.10
+  insufficient_share: 0.05
+  fixed_estimate_egp: 250
+  auth_failure_share: 0.07
+  open_incident_share: 0.08
+  rural_weight: 0.20
+  governorate_weights: [105,55,8,8,16,71,79,61,37,55,48,69,15,96,36,41,64,51,58,36,14,17,4,3,6,5,2]

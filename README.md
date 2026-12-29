@@ -4,7 +4,7 @@
 
 ImpactGraph brings network performance metrics, Call Detail Records (CDRs), and customer complaints together to help telecom teams detect network incidents, understand who is affected, and track service quality against business-customer SLAs.
 
-> **Project status:** Project overview and initial documentation. Implementation and setup instructions will be added as the system is developed.
+[Synthetic telecom generator](GENERATOR.md) includes setup, validation, CSV export and optional SQL Server loading. All datasets are generated locally.
 
 ## The problem
 

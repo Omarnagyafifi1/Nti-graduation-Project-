@@ -1,0 +1,1630 @@
+{
+  "cdr_call_events": {
+    "event_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "call_id": [
+      "BIGINT",
+      false,
+      "cdr_call_records"
+    ],
+    "event_timestamp": [
+      "DATETIME2(3)",
+      false,
+      null
+    ],
+    "event_type": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "tower_id": [
+      "BIGINT",
+      false,
+      "inv_towers"
+    ],
+    "event_reason": [
+      "NVARCHAR(255)",
+      true,
+      null
+    ],
+    "event_sequence_no": [
+      "INT",
+      false,
+      null
+    ],
+    "network_type_id": [
+      "BIGINT",
+      false,
+      "cdr_network_types"
+    ],
+    "source_system": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "ingestion_timestamp": [
+      "DATETIME2(3)",
+      false,
+      null
+    ]
+  },
+  "cdr_call_records": {
+    "call_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "customer_id": [
+      "BIGINT",
+      false,
+      "crm_customers"
+    ],
+    "tower_id": [
+      "BIGINT",
+      false,
+      "inv_towers"
+    ],
+    "call_start_time": [
+      "DATETIME2(3)",
+      false,
+      null
+    ],
+    "call_answer_time": [
+      "DATETIME2(3)",
+      true,
+      null
+    ],
+    "call_end_time": [
+      "DATETIME2(3)",
+      false,
+      null
+    ],
+    "call_duration_sec": [
+      "INT",
+      false,
+      null
+    ],
+    "call_status": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "failure_code": [
+      "BIGINT",
+      true,
+      "cdr_call_failure_reasons"
+    ],
+    "network_type": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "destination_type": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "ingestion_timestamp": [
+      "DATETIME2(3)",
+      false,
+      null
+    ],
+    "originating_msisdn": [
+      "VARCHAR(20)",
+      false,
+      null
+    ],
+    "destination_msisdn": [
+      "VARCHAR(20)",
+      false,
+      null
+    ],
+    "call_direction": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "initial_tower_id": [
+      "BIGINT",
+      false,
+      "inv_towers"
+    ],
+    "network_type_id": [
+      "BIGINT",
+      false,
+      "cdr_network_types"
+    ],
+    "source_system": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ]
+  },
+  "cdr_wifi_sessions": {
+    "wifi_session_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "customer_id": [
+      "BIGINT",
+      false,
+      "crm_customers"
+    ],
+    "access_point_id": [
+      "BIGINT",
+      false,
+      "inv_network_assets"
+    ],
+    "start_time": [
+      "DATETIME2(3)",
+      false,
+      null
+    ],
+    "end_time": [
+      "DATETIME2(3)",
+      false,
+      null
+    ],
+    "session_status": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "device_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "ssid": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "authentication_method": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "assigned_ip_address": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "disconnect_reason_code": [
+      "BIGINT",
+      true,
+      "cdr_wifi_disconnect_reasons"
+    ],
+    "source_system": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "ingestion_timestamp": [
+      "DATETIME2(3)",
+      false,
+      null
+    ]
+  },
+  "cdr_data_sessions": {
+    "session_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "customer_id": [
+      "BIGINT",
+      false,
+      "crm_customers"
+    ],
+    "tower_id": [
+      "BIGINT",
+      false,
+      "inv_towers"
+    ],
+    "device_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "session_start_time": [
+      "DATETIME2(3)",
+      false,
+      null
+    ],
+    "session_end_time": [
+      "DATETIME2(3)",
+      false,
+      null
+    ],
+    "network_type": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "apn_id": [
+      "BIGINT",
+      false,
+      "cdr_apn_profiles"
+    ],
+    "session_status": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "disconnect_reason_code": [
+      "BIGINT",
+      true,
+      "cdr_data_disconnect_reasons"
+    ],
+    "initial_tower_id": [
+      "BIGINT",
+      false,
+      "inv_towers"
+    ],
+    "network_type_id": [
+      "BIGINT",
+      false,
+      "cdr_network_types"
+    ],
+    "assigned_ip_address": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "source_system": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "ingestion_timestamp": [
+      "DATETIME2(3)",
+      false,
+      null
+    ]
+  },
+  "cdr_data_disconnect_reasons": {
+    "disconnect_reason_code": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "reason_name": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "reason_category": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "description": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "source_system": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "ingestion_timestamp": [
+      "DATETIME2(3)",
+      false,
+      null
+    ]
+  },
+  "cdr_data_usage_records": {
+    "usage_record_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "session_id": [
+      "BIGINT",
+      false,
+      "cdr_data_sessions"
+    ],
+    "customer_id": [
+      "BIGINT",
+      false,
+      "crm_customers"
+    ],
+    "record_start_time": [
+      "DATETIME2(3)",
+      false,
+      null
+    ],
+    "record_end_time": [
+      "DATETIME2(3)",
+      false,
+      null
+    ],
+    "uplink_bytes": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "downlink_bytes": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "total_bytes": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "network_type": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "network_type_id": [
+      "BIGINT",
+      false,
+      "cdr_network_types"
+    ],
+    "source_system": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "ingestion_timestamp": [
+      "DATETIME2(3)",
+      false,
+      null
+    ]
+  },
+  "cdr_data_session_events": {
+    "event_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "session_id": [
+      "BIGINT",
+      false,
+      "cdr_data_sessions"
+    ],
+    "event_timestamp": [
+      "DATETIME2(3)",
+      false,
+      null
+    ],
+    "event_type": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "event_reason": [
+      "NVARCHAR(255)",
+      true,
+      null
+    ],
+    "tower_id": [
+      "BIGINT",
+      false,
+      "inv_towers"
+    ],
+    "event_sequence_no": [
+      "INT",
+      false,
+      null
+    ],
+    "network_type_id": [
+      "BIGINT",
+      false,
+      "cdr_network_types"
+    ],
+    "source_system": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "ingestion_timestamp": [
+      "DATETIME2(3)",
+      false,
+      null
+    ]
+  },
+  "cdr_call_failure_reasons": {
+    "failure_code": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "failure_name": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "failure_category": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "description": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "source_system": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "ingestion_timestamp": [
+      "DATETIME2(3)",
+      false,
+      null
+    ]
+  },
+  "cdr_wifi_usage_records": {
+    "usage_record_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "wifi_session_id": [
+      "BIGINT",
+      false,
+      "cdr_wifi_sessions"
+    ],
+    "upload_bytes": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "download_bytes": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "total_bytes": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "record_start_time": [
+      "DATETIME2(3)",
+      false,
+      null
+    ],
+    "record_end_time": [
+      "DATETIME2(3)",
+      false,
+      null
+    ],
+    "source_system": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "ingestion_timestamp": [
+      "DATETIME2(3)",
+      false,
+      null
+    ]
+  },
+  "cdr_wifi_auth_events": {
+    "auth_event_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "customer_id": [
+      "BIGINT",
+      false,
+      "crm_customers"
+    ],
+    "access_point_id": [
+      "BIGINT",
+      false,
+      "inv_network_assets"
+    ],
+    "event_timestamp": [
+      "DATETIME2(3)",
+      false,
+      null
+    ],
+    "authentication_status": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "failure_reason": [
+      "NVARCHAR(255)",
+      true,
+      null
+    ],
+    "device_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "wifi_session_id": [
+      "BIGINT",
+      true,
+      "cdr_wifi_sessions"
+    ],
+    "authentication_method": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "auth_failure_code": [
+      "BIGINT",
+      true,
+      "cdr_wifi_auth_failure_reasons"
+    ],
+    "source_system": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "ingestion_timestamp": [
+      "DATETIME2(3)",
+      false,
+      null
+    ]
+  },
+  "cdr_apn_profiles": {
+    "apn_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "apn_name": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "apn_type": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "ip_protocol": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "service_category": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "apn_status": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "source_system": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "ingestion_timestamp": [
+      "DATETIME2(3)",
+      false,
+      null
+    ]
+  },
+  "crm_customers": {
+    "customer_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "registration_date": [
+      "DATE",
+      false,
+      null
+    ],
+    "customer_type": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "customer_segment": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "subscription_type": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "city": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "area_id": [
+      "BIGINT",
+      false,
+      "inv_areas"
+    ],
+    "account_status": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "phone_number": [
+      "VARCHAR(20)",
+      false,
+      null
+    ],
+    "full_name": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "address": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ]
+  },
+  "crm_contract_sla_targets": {
+    "sla_target_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "contract_id": [
+      "BIGINT",
+      false,
+      "crm_contracts"
+    ],
+    "metric_name": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "target_value": [
+      "DECIMAL(18,4)",
+      false,
+      null
+    ],
+    "comparison_operator": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "measurement_period": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "penalty_type": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "penalty_value": [
+      "DECIMAL(18,4)",
+      false,
+      null
+    ]
+  },
+  "crm_contracts": {
+    "contract_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "customer_id": [
+      "BIGINT",
+      false,
+      "crm_customers"
+    ],
+    "contract_name": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "contract_start_date": [
+      "DATE",
+      false,
+      null
+    ],
+    "contract_end_date": [
+      "DATE",
+      true,
+      null
+    ],
+    "contract_status": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "service_area_id": [
+      "BIGINT",
+      false,
+      "inv_areas"
+    ]
+  },
+  "crm_subscriptions": {
+    "subscription_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "customer_id": [
+      "BIGINT",
+      false,
+      "crm_customers"
+    ],
+    "plan_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "plan_name": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "activation_date": [
+      "DATE",
+      false,
+      null
+    ],
+    "expiration_date": [
+      "DATE",
+      true,
+      null
+    ],
+    "monthly_fee": [
+      "DECIMAL(18,4)",
+      false,
+      null
+    ],
+    "subscription_status": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ]
+  },
+  "crm_interactions": {
+    "interaction_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "customer_id": [
+      "BIGINT",
+      false,
+      "crm_customers"
+    ],
+    "complaint_id": [
+      "BIGINT",
+      true,
+      "crm_complaints"
+    ],
+    "interaction_timestamp": [
+      "DATETIME2(3)",
+      false,
+      null
+    ],
+    "channel": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "interaction_type": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "agent_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "duration_seconds": [
+      "INT",
+      false,
+      null
+    ],
+    "outcome": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ]
+  },
+  "crm_complaints": {
+    "complaint_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "customer_id": [
+      "BIGINT",
+      false,
+      "crm_customers"
+    ],
+    "complaint_timestamp": [
+      "DATETIME2(3)",
+      false,
+      null
+    ],
+    "category": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "subcategory": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "description": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "channel": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "priority": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "status": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "first_response_timestamp": [
+      "DATETIME2(3)",
+      true,
+      null
+    ],
+    "resolution_timestamp": [
+      "DATETIME2(3)",
+      true,
+      null
+    ],
+    "resolution_type": [
+      "NVARCHAR(255)",
+      true,
+      null
+    ],
+    "area_id": [
+      "BIGINT",
+      false,
+      "inv_areas"
+    ]
+  },
+  "inv_cells": {
+    "cell_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "tower_id": [
+      "BIGINT",
+      false,
+      "inv_towers"
+    ],
+    "cell_name": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "sector_number": [
+      "INT",
+      false,
+      null
+    ],
+    "frequency_band": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "technology": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "cell_status": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ]
+  },
+  "inv_sites": {
+    "site_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "site_name": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "area_id": [
+      "BIGINT",
+      false,
+      "inv_areas"
+    ],
+    "latitude": [
+      "FLOAT",
+      false,
+      null
+    ],
+    "longitude": [
+      "FLOAT",
+      false,
+      null
+    ],
+    "site_type": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "site_status": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "installation_date": [
+      "DATE",
+      false,
+      null
+    ]
+  },
+  "inv_network_assets": {
+    "asset_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "site_id": [
+      "BIGINT",
+      false,
+      "inv_sites"
+    ],
+    "tower_id": [
+      "BIGINT",
+      false,
+      "inv_towers"
+    ],
+    "asset_name": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "asset_type": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "manufacturer": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "model": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "installation_date": [
+      "DATE",
+      false,
+      null
+    ],
+    "warranty_expiry_date": [
+      "DATE",
+      false,
+      null
+    ],
+    "asset_status": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ]
+  },
+  "inv_asset_status_history": {
+    "status_history_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "asset_id": [
+      "BIGINT",
+      false,
+      "inv_network_assets"
+    ],
+    "previous_status": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "new_status": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "change_timestamp": [
+      "DATETIME2(3)",
+      false,
+      null
+    ],
+    "change_reason": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ]
+  },
+  "inv_towers": {
+    "tower_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "site_id": [
+      "BIGINT",
+      false,
+      "inv_sites"
+    ],
+    "tower_name": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "technology": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "tower_type": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "installation_date": [
+      "DATE",
+      false,
+      null
+    ],
+    "operational_status": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "capacity_limit": [
+      "INT",
+      false,
+      null
+    ]
+  },
+  "inv_areas": {
+    "area_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "area_name": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "city": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "region": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "area_type": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "governorate": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ]
+  },
+  "network_metric_thresholds": {
+    "threshold_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "metric_name": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "network_type": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "warning_threshold": [
+      "FLOAT",
+      false,
+      null
+    ],
+    "critical_threshold": [
+      "FLOAT",
+      false,
+      null
+    ],
+    "comparison_operator": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "effective_from": [
+      "DATETIME2(3)",
+      false,
+      null
+    ],
+    "effective_to": [
+      "DATETIME2(3)",
+      true,
+      null
+    ]
+  },
+  "network_metrics": {
+    "metric_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "tower_id": [
+      "BIGINT",
+      false,
+      "inv_towers"
+    ],
+    "measurement_timestamp": [
+      "DATETIME2(3)",
+      false,
+      null
+    ],
+    "signal_strength": [
+      "FLOAT",
+      false,
+      null
+    ],
+    "signal_quality": [
+      "FLOAT",
+      false,
+      null
+    ],
+    "latency_ms": [
+      "FLOAT",
+      false,
+      null
+    ],
+    "traffic_volume": [
+      "FLOAT",
+      false,
+      null
+    ],
+    "active_connections": [
+      "INT",
+      false,
+      null
+    ],
+    "packet_loss_pct": [
+      "FLOAT",
+      false,
+      null
+    ],
+    "availability_status": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ]
+  },
+  "network_incidents": {
+    "incident_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "tower_id": [
+      "BIGINT",
+      false,
+      "inv_towers"
+    ],
+    "start_timestamp": [
+      "DATETIME2(3)",
+      false,
+      null
+    ],
+    "end_timestamp": [
+      "DATETIME2(3)",
+      true,
+      null
+    ],
+    "incident_type": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "severity": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "detection_method": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "incident_status": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "root_cause": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "resolution_description": [
+      "NVARCHAR(255)",
+      true,
+      null
+    ]
+  },
+  "sla_breaches": {
+    "breach_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "measurement_id": [
+      "BIGINT",
+      false,
+      "sla_measurements"
+    ],
+    "contract_id": [
+      "BIGINT",
+      false,
+      "crm_contracts"
+    ],
+    "breach_timestamp": [
+      "DATETIME2(3)",
+      false,
+      null
+    ],
+    "breach_type": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "breach_severity": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "breach_status": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "estimated_penalty": [
+      "DECIMAL(18,4)",
+      true,
+      null
+    ]
+  },
+  "sla_breach_evidence": {
+    "evidence_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "breach_id": [
+      "BIGINT",
+      false,
+      "sla_breaches"
+    ],
+    "evidence_type": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "source_record_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "evidence_timestamp": [
+      "DATETIME2(3)",
+      false,
+      null
+    ],
+    "evidence_description": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ]
+  },
+  "sla_measurements": {
+    "measurement_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "contract_id": [
+      "BIGINT",
+      false,
+      "crm_contracts"
+    ],
+    "sla_target_id": [
+      "BIGINT",
+      false,
+      "crm_contract_sla_targets"
+    ],
+    "period_start": [
+      "DATE",
+      false,
+      null
+    ],
+    "period_end": [
+      "DATE",
+      false,
+      null
+    ],
+    "actual_value": [
+      "DECIMAL(18,4)",
+      true,
+      null
+    ],
+    "target_value": [
+      "DECIMAL(18,4)",
+      false,
+      null
+    ],
+    "compliance_status": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "calculation_timestamp": [
+      "DATETIME2(3)",
+      false,
+      null
+    ]
+  },
+  "sla_penalties": {
+    "penalty_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "breach_id": [
+      "BIGINT",
+      false,
+      "sla_breaches"
+    ],
+    "contract_id": [
+      "BIGINT",
+      false,
+      "crm_contracts"
+    ],
+    "penalty_type": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "penalty_amount": [
+      "DECIMAL(18,4)",
+      false,
+      null
+    ],
+    "currency": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "assessment_status": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "assessment_timestamp": [
+      "DATETIME2(3)",
+      false,
+      null
+    ]
+  },
+  "pipeline_audit_log": {
+    "run_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "pipeline_name": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "source_system": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "start_time": [
+      "DATETIME2(3)",
+      false,
+      null
+    ],
+    "end_time": [
+      "DATETIME2(3)",
+      false,
+      null
+    ],
+    "duration_seconds": [
+      "INT",
+      false,
+      null
+    ],
+    "run_status": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "records_processed": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "records_failed": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "last_successful_step": [
+      "NVARCHAR(255)",
+      true,
+      null
+    ],
+    "failed_step": [
+      "NVARCHAR(255)",
+      true,
+      null
+    ],
+    "error_message": [
+      "NVARCHAR(255)",
+      true,
+      null
+    ],
+    "retry_count": [
+      "INT",
+      false,
+      null
+    ]
+  },
+  "cdr_network_types": {
+    "network_type_id": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "network_type_code": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "network_type_name": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "technology_generation": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "description": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "network_status": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "source_system": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "ingestion_timestamp": [
+      "DATETIME2(3)",
+      false,
+      null
+    ]
+  },
+  "cdr_wifi_disconnect_reasons": {
+    "disconnect_reason_code": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "reason_name": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "reason_category": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "description": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "source_system": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "ingestion_timestamp": [
+      "DATETIME2(3)",
+      false,
+      null
+    ]
+  },
+  "cdr_wifi_auth_failure_reasons": {
+    "auth_failure_code": [
+      "BIGINT",
+      false,
+      null
+    ],
+    "failure_name": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "failure_category": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "description": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "source_system": [
+      "NVARCHAR(255)",
+      false,
+      null
+    ],
+    "ingestion_timestamp": [
+      "DATETIME2(3)",
+      false,
+      null
+    ]
+  }
+}

@@ -1,5 +1,4 @@
 from datetime import timedelta
-from functools import lru_cache
 
 
 def ip(x):
@@ -18,6 +17,7 @@ def session(m, i, kind):
         u = x % m.n["crm_customers"] + 1
         w = m.home[u]
         time = m.time(x)
+    time = m.shifts.get((kind, i), time)
     duration = (
         0
         if bad and kind == 0 and x % 3 == 0
@@ -143,7 +143,7 @@ def cdr(m, t, i, x):
             load,
         )
     if t == "cdr_wifi_auth_events":
-        fail = x % 10000 < m.s["auth_failure_share"] * 10000
+        fail = i - n[parent] - 1 in m.failed_attempts
         return (
             u,
             w,
@@ -180,7 +180,13 @@ def cdr(m, t, i, x):
             start + timedelta(seconds=(end - start).seconds * (seq - 1) // parts),
             "STATUS_UPDATE",
         )
-    reason = "Radio link failure" if seq > 1 and bad else None
+    reason = None
+    if seq == parts and seq > 1 and bad:
+        reason = (
+            "Signal loss"
+            if kind
+            else "Setup failed" if start == end else "Radio link failure"
+        )
     return (
         (j, time, event)
         + ((w, reason) if kind == 0 else (reason, w))

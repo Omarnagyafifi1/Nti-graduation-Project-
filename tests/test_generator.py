@@ -107,7 +107,9 @@ def test_disabled_and_loader(cfg, tmp_path):
     sql = " ".join(p.read_text() for p in tmp_path.glob("*.sql"))
     assert (
         "VARCHAR(20)" in sql
-        and sql.count("PRIMARY KEY") == 34
+        and (tmp_path / "03_create_tables.sql").read_text().count("CREATE TABLE") == 34
+        and (tmp_path / "04_create_constraints.sql").read_text().count("PRIMARY KEY")
+        == 34
         and "FOREIGN KEY ([source_record_id])" not in sql
     )
     with patch("impactgraph_generator.sqlserver.sa.create_engine") as connect:
@@ -121,3 +123,42 @@ def test_disabled_and_loader(cfg, tmp_path):
         with patch.dict("os.environ", DB_USERNAME="unit", DB_PASSWORD="fixture"):
             engine(cfg)
             assert connect.call_args.args[0].username == "unit"
+
+
+def test_domains(cfg, tmp_path):
+    from collections import Counter
+    from impactgraph_generator.sqlserver import source_name
+
+    names = {source_name(t) for t in SCHEMA}
+    assert len(names) == 34
+    assert Counter(n.split(".")[0] for n in names) == {
+        "[crm]": 6,
+        "[cdr]": 14,
+        "[monitoring]": 7,
+        "[inventory]": 6,
+        "[audit]": 1,
+    }
+    ddl(cfg, tmp_path)
+    fk = (tmp_path / "04_create_constraints.sql").read_text()
+    for t, fields in SCHEMA.items():
+        for col, (_, _, parent) in fields.items():
+            if parent:
+                assert (
+                    f"ALTER TABLE {source_name(t)} ADD CONSTRAINT [FK_{t}_{col}] FOREIGN KEY ([{col}]) REFERENCES {source_name(parent)}"
+                    in fk
+                )
+    assert (tmp_path / "07_classify_staging.sql").read_text().count("CREATE VIEW") == 68
+    with patch("impactgraph_generator.sqlserver.sa.create_engine") as create:
+        engine(cfg)
+        assert create.call_args.args[0].database == "ImpactGraph_Source"
+        engine(cfg, True)
+        assert create.call_args.args[0].database == "ImpactGraph_Staging"
+    cfg["database"]["staging_database"] = cfg["database"]["database"]
+    with pytest.raises(ValueError):
+        plan(cfg)
+
+
+def test_authentication_budget(cfg):
+    cfg["scenarios"]["auth_failure_share"] = 0.5
+    with pytest.raises(ValueError, match="successful authentication"):
+        plan(cfg)

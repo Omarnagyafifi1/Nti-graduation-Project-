@@ -1,0 +1,12 @@
+USE [ImpactGraph_Source];
+GO
+IF SCHEMA_ID(N'audit') IS NULL EXEC(N'CREATE SCHEMA [audit]');
+GO
+IF SCHEMA_ID(N'cdr') IS NULL EXEC(N'CREATE SCHEMA [cdr]');
+GO
+IF SCHEMA_ID(N'crm') IS NULL EXEC(N'CREATE SCHEMA [crm]');
+GO
+IF SCHEMA_ID(N'inventory') IS NULL EXEC(N'CREATE SCHEMA [inventory]');
+GO
+IF SCHEMA_ID(N'monitoring') IS NULL EXEC(N'CREATE SCHEMA [monitoring]');
+GO

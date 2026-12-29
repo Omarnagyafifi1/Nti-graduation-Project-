@@ -6,8 +6,8 @@ database:
   engine: mssql
   driver: "ODBC Driver 18 for SQL Server"
   server: "localhost\\SQLEXPRESS"
-  database: ImpactGraph
-  schema: dbo
+  database: ImpactGraph_Source
+  staging_database: ImpactGraph_Staging
 
   authentication:
     type: windows

@@ -58,7 +58,17 @@ def verify_cdr(c, n):
                     ),
                     "Call lifecycle",
                 )
+        order = np.lexsort((index[start][1:], index["customer_id"][1:])) + 1
+        check(
+            not np.any(
+                (np.diff(index[start][order]) == 0)
+                & (np.diff(index["customer_id"][order]) == 0)
+            ),
+            parent + " duplicate customer start",
+        )
         for t in children:
+            if "auth" in t:
+                authenticated = np.zeros(n[parent] + 1, dtype=bool)
             for b in read(paths(c, t)[0], arrow(t), size):
                 checked += len(b)
                 linked = b.column(key).is_valid().to_numpy(zero_copy_only=False)
@@ -72,6 +82,7 @@ def verify_cdr(c, n):
                             t + " parent " + field,
                         )
                 if "auth" in t:
+                    authenticated[ids] = True
                     check(
                         np.array_equal(
                             linked,
@@ -110,4 +121,9 @@ def verify_cdr(c, n):
                             and (times <= index[end][ids]).all(),
                             t + " outside parent interval",
                         )
+            if "auth" in t:
+                check(
+                    authenticated[1:].all(),
+                    "Wi-Fi session without successful authentication",
+                )
     return checked

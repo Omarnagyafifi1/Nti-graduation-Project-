@@ -19,7 +19,7 @@ python scripts/generate_data.py --config config/config.yaml
 python scripts/validate_data.py
 ```
 
-The geography step downloads the public GeoNames Egypt archive once. If the download times out, save [EG.zip](https://download.geonames.org/export/dump/EG.zip) in the project root and supply the local archive as `python scripts/prepare_geography.py EG.zip`. Source data, local reference files and generated SQL stay outside Git.
+The geography step downloads the public GeoNames Egypt archive once. If the download times out, save [EG.zip](https://download.geonames.org/export/dump/EG.zip) in the project root and supply the local archive as `python scripts/prepare_geography.py EG.zip`. Source data and local reference files stay outside Git. The SQL folder contains schema definitions only.
 
 Alternatively run `python scripts/run_all.py` to write DDL, generate files and validate. Neither generation command loads a database. Both overwrite matching files. Use a separate output parent directory for each run to preserve reports. A 10,000-row test needs only a change to generation.total_records and a new output.directory such as sample/data. Every script accepts --config.
 
@@ -36,19 +36,21 @@ Alternatively run `python scripts/run_all.py` to write DDL, generate files and v
 
 ## Reading a scenario
 
+Run this query in ImpactGraph_Source.
+
 Join sla_breaches.measurement_id to sla_measurements and follow sla_target_id to crm_contract_sla_targets. The clean example below finds tower incidents attached to contractual breaches after a clean database load.
 
 ```sql
 SELECT TOP (20) b.breach_id, m.period_start, m.actual_value, m.target_value,
        i.tower_id, i.start_timestamp, a.governorate, a.city
-FROM dbo.sla_breaches AS b
-JOIN dbo.sla_measurements AS m ON b.measurement_id = m.measurement_id
-JOIN dbo.sla_breach_evidence AS e ON e.breach_id = b.breach_id
-JOIN dbo.network_incidents AS i ON e.evidence_type = 'Incident'
+FROM monitoring.sla_breaches AS b
+JOIN monitoring.sla_measurements AS m ON b.measurement_id = m.measurement_id
+JOIN monitoring.sla_breach_evidence AS e ON e.breach_id = b.breach_id
+JOIN monitoring.network_incidents AS i ON e.evidence_type = 'Incident'
  AND e.source_record_id = i.incident_id
-JOIN dbo.inv_towers AS t ON t.tower_id = i.tower_id
-JOIN dbo.inv_sites AS s ON s.site_id = t.site_id
-JOIN dbo.inv_areas AS a ON a.area_id = s.area_id
+JOIN inventory.towers AS t ON t.tower_id = i.tower_id
+JOIN inventory.sites AS s ON s.site_id = t.site_id
+JOIN inventory.areas AS a ON a.area_id = s.area_id
 ORDER BY b.breach_id
 ```
 
@@ -60,7 +62,7 @@ The issue ledger (`output/dq_issues.parquet` in the default run) is technical me
 
 ## Optional SQL Server loading
 
-Use SQL Server 2019 or newer with ODBC Driver 18 installed for the Python architecture. Inspect the DDL and run sql/01 through 05 in order in SSMS or sqlcmd against a fresh target. Only the database and schema creation steps check for existence. The remaining scripts assume new tables. GO separates batches in the client. No production SQL scripts are automatically executed by Python.
+Use SQL Server 2019 or newer with ODBC Driver 18 installed for the Python architecture. Inspect the DDL and run sql/01 through 07 in order in SSMS or sqlcmd against a fresh target. Only the database and schema creation steps check for existence. The remaining scripts assume new tables. GO separates batches in the client. No production SQL scripts are automatically executed by Python.
 
 Windows authentication is the default. For SQL credentials set database.authentication.type to sql_server and supply DB_USERNAME and DB_PASSWORD through the process environment. Leave configuration credential strings empty. Use a trusted server certificate and disable trust_server_certificate outside local testing.
 
@@ -69,9 +71,9 @@ python scripts/load_sqlserver.py
 python scripts/load_sqlserver.py --raw
 ```
 
-Each command validates the files before a transactional SQLAlchemy and pyodbc fast_executemany load. Use an empty target. The clean destination defaults to dbo and enforces keys. The raw schema allows malformed rows. For connection errors verify the instance name, TCP or local protocol, permissions, certificate and installed driver. Express versions with a 10 GB relational limit can exhaust space as tables and indexes grow. A failed transaction rolls back and leaves source files intact. Use an appropriately sized edition. Developer Edition is for development and testing only.
+Each command validates the files before a transactional SQLAlchemy and pyodbc fast_executemany load. Use an empty target. The default command loads the clean domain tables in ImpactGraph_Source. The --raw command loads the raw tables and issue ledger in ImpactGraph_Staging in a single transaction. See the [SQL mapping](docs/SQL_DOMAINS.md) for staging semantics and upgrade steps. For connection errors verify the instance name, TCP or local protocol, permissions, certificate and installed driver. Express versions with a 10 GB relational limit can exhaust space as tables and indexes grow. A failed transaction rolls back and leaves source files intact. Use an appropriately sized edition. Developer Edition is for development and testing only.
 
-The optional live pytest uses two unique schemas in tempdb and rolls back the table creation and both 10,000-row loads. It requires permission to create schemas there. Set IMPACTGRAPH_SQL_TEST=1 in the test environment to enable it.
+The optional live pytest uses eight isolated schemas in tempdb and rolls back the table creation and both 10,000-row loads. It requires permission to create schemas there. Set IMPACTGRAPH_SQL_TEST=1 in the test environment to enable it.
 
 ## Code map
 

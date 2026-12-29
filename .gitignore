@@ -9,9 +9,10 @@ logs/
 *.pyc
 .env
 
-# Local reference files, generated SQL, reports and datasets
+# Local reference files, reports and datasets
 /data/
-/sql/
+/sql/*
+!/sql/0[1-7]_*.sql
 *.csv
 *.parquet
 *.xlsx

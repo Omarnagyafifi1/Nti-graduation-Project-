@@ -79,7 +79,7 @@ def _plan(c):
         "Flags require boolean values",
     )
     check(
-        b["schema"].lower() != "raw"
+        b["database"].lower() != b["staging_database"].lower()
         and type(b["connection_timeout"]) == int
         and b["connection_timeout"] > 0,
         "Invalid database schema or timeout",
@@ -154,7 +154,7 @@ def _plan(c):
     check(
         all(
             re.fullmatch("[A-Za-z_][A-Za-z0-9_]{0,100}", b[k])
-            for k in ["database", "schema"]
+            for k in ["database", "staging_database"]
         ),
         "Invalid SQL identifiers",
     )
@@ -318,5 +318,10 @@ def _plan(c):
         r["crm_interactions"] <= 100 * r["crm_complaints"]
         and r["cdr_wifi_auth_events"] <= 1000 * max(1, r["cdr_wifi_sessions"]),
         "Too many child records per parent",
+    )
+    attempts = r["cdr_wifi_auth_events"]
+    check(
+        attempts - round(attempts * s["auth_failure_share"]) >= r["cdr_wifi_sessions"],
+        "Need one successful authentication per Wi-Fi session. Increase attempts or reduce auth_failure_share.",
     )
     return r

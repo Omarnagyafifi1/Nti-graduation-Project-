@@ -174,6 +174,32 @@ class Model:
             )
             self.inc.append((user, self.home[user], time))
 
+        # Resolve clock collisions once so every child reproduces its parent's time.
+        from .cdr import session
+
+        self.shifts = {}
+        for kind, table in enumerate(
+            ("cdr_call_records", "cdr_data_sessions", "cdr_wifi_sessions")
+        ):
+            seen = set()
+            for i in range(1, n[table] + 1):
+                user, _, _, start, *_ = session(self, i, kind)
+                instant = start
+                while (user, instant) in seen:
+                    instant += timedelta(seconds=1)
+                if instant != start:
+                    self.shifts[kind, i] = instant
+                seen.add((user, instant))
+        # Additional attempts are either failures or successful repeat checks.
+        total = n["cdr_wifi_auth_events"]
+        self.failed_attempts = set(
+            rng.choice(
+                total - n["cdr_wifi_sessions"],
+                round(total * s["auth_failure_share"]),
+                replace=False,
+            ).tolist()
+        )
+
     def period(self, i):
         k = self.n["crm_contracts"]
         return self.start + timedelta(

@@ -1,10 +1,17 @@
-"""Opt in to a rollback-only DDL and bulk insert check in SQL Server tempdb."""
+"""Exercise source and staging DDL inside an isolated rollback-only tempdb transaction."""
 
 import os, re, uuid
 import pytest
 from impactgraph_generator.config import load
 from impactgraph_generator.pipeline import generate
-from impactgraph_generator.sqlserver import ddl, engine, insert_batches, ordered
+from impactgraph_generator.sqlserver import (
+    ddl,
+    engine,
+    insert_batches,
+    ordered,
+    source_name,
+    DOMAINS,
+)
 
 
 @pytest.mark.skipif(
@@ -12,37 +19,63 @@ from impactgraph_generator.sqlserver import ddl, engine, insert_batches, ordered
 )
 def test_live(tmp_path):
     c = load()
-    schema = "ig" + uuid.uuid4().hex
-    c["database"].update(database="tempdb", schema=schema)
+    prefix = "ig" + uuid.uuid4().hex + "_"
     c["generation"]["total_records"] = 10000
     c["output"]["directory"] = str(tmp_path / "data")
     generate(c)
     ddl(c, tmp_path)
+    c["database"]["database"] = "tempdb"
     db = engine(c)
+    schemas = set(DOMAINS.values()) | {"raw", "rejected", "validated"}
+
+    class Isolated:
+        def exec_driver_sql(self, sql, *args):
+            for name in schemas:
+                sql = sql.replace(f"[{name}]", f"[{prefix}{name}]").replace(
+                    f"N'{name}'", f"N'{prefix}{name}'"
+                )
+            return conn.exec_driver_sql(sql, *args)
+
     with db.connect() as conn:
         transaction = conn.begin()
         try:
-            for path in sorted(tmp_path.glob("0[2-5]*.sql")):
+            test = Isolated()
+            for path in sorted(tmp_path.glob("0[2-7]*.sql")):
                 for sql in re.split(r"(?im)^GO\s*$", path.read_text()):
-                    if sql.strip():
-                        conn.exec_driver_sql(
-                            sql.replace("[raw]", f"[{schema}_raw]").replace(
-                                "N'raw'", f"N'{schema}_raw'"
-                            )
-                        )
-            insert_batches(c, conn, schema, False)
-            insert_batches(c, conn, schema + "_raw", True)
-            for s in [schema, schema + "_raw"]:
+                    if sql.strip() and not sql.strip().startswith("USE "):
+                        test.exec_driver_sql(sql)
+            for raw in (False, True):
+                insert_batches(c, test, raw)
+            for schema, expected in [
+                ("source", 10000),
+                ("raw", 10000),
+                ("rejected", 3000),
+                ("validated", 7000),
+            ]:
+                tables = [
+                    source_name(t) if schema == "source" else f"[{schema}].[{t}]"
+                    for t in ordered()
+                ]
                 assert (
                     sum(
-                        conn.exec_driver_sql(
-                            f"SELECT COUNT_BIG(*) FROM [{s}].[{t}]"
+                        test.exec_driver_sql(
+                            f"SELECT COUNT_BIG(*) FROM {name}"
                         ).scalar()
-                        for t in ordered()
+                        for name in tables
                     )
-                    == 10000
+                    == expected
                 )
+            assert (
+                test.exec_driver_sql(
+                    "SELECT COUNT(*) FROM [cdr].[call_records] r JOIN [crm].[customers] c ON c.customer_id=r.customer_id JOIN [inventory].[towers] t ON r.tower_id=t.tower_id WHERE c.phone_number=r.originating_msisdn"
+                ).scalar()
+                > 0
+            )
         finally:
             transaction.rollback()
-        assert conn.exec_driver_sql(f"SELECT SCHEMA_ID(N'{schema}')").scalar() is None
+        for name in schemas:
+            assert (
+                conn.exec_driver_sql(f"SELECT SCHEMA_ID(N'{prefix}{name}')").scalar()
+                is None
+            )
     db.dispose()

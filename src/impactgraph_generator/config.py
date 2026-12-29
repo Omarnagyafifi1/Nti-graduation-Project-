@@ -79,9 +79,7 @@ def _plan(c):
         "Flags require boolean values",
     )
     check(
-        b["database"].lower() != b["staging_database"].lower()
-        and type(b["connection_timeout"]) == int
-        and b["connection_timeout"] > 0,
+        type(b["connection_timeout"]) == int and b["connection_timeout"] > 0,
         "Invalid database schema or timeout",
     )
     check(
@@ -152,10 +150,7 @@ def _plan(c):
         "Use SQL Server with Windows or environment credentials",
     )
     check(
-        all(
-            re.fullmatch("[A-Za-z_][A-Za-z0-9_]{0,100}", b[k])
-            for k in ["database", "staging_database"]
-        ),
+        all(re.fullmatch("[A-Za-z_][A-Za-z0-9_]{0,100}", b[k]) for k in ["database"]),
         "Invalid SQL identifiers",
     )
     check(

@@ -139,23 +139,43 @@ def test_domains(cfg, tmp_path):
         "[audit]": 1,
     }
     ddl(cfg, tmp_path)
-    fk = (tmp_path / "04_create_constraints.sql").read_text()
-    for t, fields in SCHEMA.items():
-        for col, (_, _, parent) in fields.items():
-            if parent:
-                assert (
-                    f"ALTER TABLE {source_name(t)} ADD CONSTRAINT [FK_{t}_{col}] FOREIGN KEY ([{col}]) REFERENCES {source_name(parent)}"
-                    in fk
-                )
-    assert (tmp_path / "07_classify_staging.sql").read_text().count("CREATE VIEW") == 68
+    scripts = list(tmp_path.glob("*.sql"))
+    assert len(scripts) == 5
+    sql = " ".join(p.read_text() for p in scripts)
+    assert "CREATE VIEW" not in sql and "FOREIGN KEY" not in sql and "UNIQUE" not in sql
+    assert sql.count("NOT NULL") == 34 and "dq_issues" not in sql
+    assert all(f"CREATE TABLE {name} (" in sql for name in names)
     with patch("impactgraph_generator.sqlserver.sa.create_engine") as create:
         engine(cfg)
         assert create.call_args.args[0].database == "ImpactGraph_Source"
-        engine(cfg, True)
-        assert create.call_args.args[0].database == "ImpactGraph_Staging"
-    cfg["database"]["staging_database"] = cfg["database"]["database"]
-    with pytest.raises(ValueError):
-        plan(cfg)
+
+
+@pytest.mark.parametrize("fmt", ["csv", "parquet"])
+def test_source_preserves_issues(cfg, tmp_path, fmt):
+    from impactgraph_generator.sqlserver import source_name
+
+    cfg["output"]["format"] = fmt
+    generate(cfg)
+    (tmp_path / "clean").rename(tmp_path / "offline")
+    (tmp_path / ("dq_issues." + fmt)).rename(tmp_path / "offline" / "ledger")
+    with patch("impactgraph_generator.sqlserver.sa.create_engine") as create:
+        bulk(cfg)
+        calls = (
+            create.return_value.begin.return_value.__enter__.return_value.exec_driver_sql.call_args_list
+        )
+    assert len(calls) == 34
+    for t in SCHEMA:
+        rows = next(
+            call.args[1]
+            for call in calls
+            if call.args[0].startswith("INSERT INTO " + source_name(t) + " ")
+        )
+        expected = [
+            tuple(r.values())
+            for batch in read(paths(cfg, t)[1], raw_schema(arrow(t)), 10000)
+            for r in batch.to_pylist()
+        ]
+        assert rows == expected
 
 
 def test_authentication_budget(cfg):

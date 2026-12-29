@@ -38,7 +38,7 @@ Alternatively run `python scripts/run_all.py` to write DDL, generate files and v
 
 Run this query in ImpactGraph_Source.
 
-Join sla_breaches.measurement_id to sla_measurements and follow sla_target_id to crm_contract_sla_targets. The clean example below finds tower incidents attached to contractual breaches after a clean database load.
+Join sla_breaches.measurement_id to sla_measurements and follow sla_target_id to crm_contract_sla_targets. The example below finds matching incidents in the source. Missing or invalid references can cause inner joins to omit rows.
 
 ```sql
 SELECT TOP (20) b.breach_id, m.period_start, m.actual_value, m.target_value,
@@ -62,18 +62,17 @@ The issue ledger (`output/dq_issues.parquet` in the default run) is technical me
 
 ## Optional SQL Server loading
 
-Use SQL Server 2019 or newer with ODBC Driver 18 installed for the Python architecture. Inspect the DDL and run sql/01 through 07 in order in SSMS or sqlcmd against a fresh target. Only the database and schema creation steps check for existence. The remaining scripts assume new tables. GO separates batches in the client. No production SQL scripts are automatically executed by Python.
+Use SQL Server 2019 or newer with ODBC Driver 18 installed for the Python architecture. Inspect the DDL and run sql/01 through 05 in order in SSMS or sqlcmd against a fresh target. Only the database and schema creation steps check for existence. The remaining scripts assume new tables. GO separates batches in the client. No production SQL scripts are automatically executed by Python.
 
 Windows authentication is the default. For SQL credentials set database.authentication.type to sql_server and supply DB_USERNAME and DB_PASSWORD through the process environment. Leave configuration credential strings empty. Use a trusted server certificate and disable trust_server_certificate outside local testing.
 
 ```powershell
 python scripts/load_sqlserver.py
-python scripts/load_sqlserver.py --raw
 ```
 
-Each command validates the files before a transactional SQLAlchemy and pyodbc fast_executemany load. Use an empty target. The default command loads the clean domain tables in ImpactGraph_Source. The --raw command loads the raw tables and issue ledger in ImpactGraph_Staging in a single transaction. See the [SQL mapping](docs/SQL_DOMAINS.md) for staging semantics and upgrade steps. For connection errors verify the instance name, TCP or local protocol, permissions, certificate and installed driver. Express versions with a 10 GB relational limit can exhaust space as tables and indexes grow. A failed transaction rolls back and leaves source files intact. Use an appropriately sized edition. Developer Edition is for development and testing only.
+The loader checks the source files against their manifest and writes all rows from output/data directly to ImpactGraph_Source in one transaction with SQLAlchemy and pyodbc fast_executemany. It preserves the injected defects. Use an empty target. The clean comparison files and the issue ledger remain local and are never loaded. See the [SQL mapping](docs/SQL_DOMAINS.md). For connection errors verify the instance name, TCP or local protocol, permissions, certificate and installed driver. Express versions with a 10 GB relational limit can exhaust space as tables and indexes grow. A failed transaction rolls back and leaves source files intact. Use an appropriately sized edition. Developer Edition is for development and testing only.
 
-The optional live pytest uses eight isolated schemas in tempdb and rolls back the table creation and both 10,000-row loads. It requires permission to create schemas there. Set IMPACTGRAPH_SQL_TEST=1 in the test environment to enable it.
+The optional live pytest uses five isolated schemas in tempdb and rolls back the table creation and the 10,000-row source load. It requires permission to create schemas there. Set IMPACTGRAPH_SQL_TEST=1 in the test environment to enable it.
 
 ## Code map
 

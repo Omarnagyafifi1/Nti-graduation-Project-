@@ -12,7 +12,7 @@ logs/
 # Local reference files, reports and datasets
 /data/
 /sql/*
-!/sql/0[1-7]_*.sql
+!/sql/0[1-5]_*.sql
 *.csv
 *.parquet
 *.xlsx

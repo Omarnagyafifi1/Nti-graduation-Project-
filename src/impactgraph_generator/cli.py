@@ -9,8 +9,6 @@ from .sqlserver import ddl, bulk
 def main(action):
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", default="config/config.yaml")
-    if action == "load_sqlserver":
-        parser.add_argument("--raw", action="store_true")
     args = parser.parse_args()
     c = load(args.config)
     logs = Path(c["logging"]["directory"])
@@ -24,8 +22,8 @@ def main(action):
         ddl(c)
     if action in ("generate_data", "run_all"):
         generate(c)
-    if action != "generate_ddl":
+    if action in ("generate_data", "validate_data", "run_all"):
         validate(c)
         logging.info("Validation passed")
     if action == "load_sqlserver":
-        bulk(c, args.raw)
+        bulk(c)

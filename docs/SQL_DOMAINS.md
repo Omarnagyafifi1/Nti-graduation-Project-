@@ -1,25 +1,13 @@
-# Source and staging layout
+# Source database
 
-ImpactGraph_Source has four business schemas and a separate technical audit schema. CRM owns contracts and targets. Monitoring owns network observations and SLA results. The source database uses clean data so SQL Server can enforce the cross-domain keys. File names remain stable for existing consumers. For example, cdr_call_records.csv loads into cdr.call_records. Keep the original identifier in the issue ledger and staging tables.
+ImpactGraph_Source contains 34 source tables across crm, cdr, inventory, monitoring and audit. CRM owns contracts and targets. Monitoring owns network observations and SLA results. No additional database, classification views or quality ledger tables are created.
 
-## Upgrade
+## Loading source data
 
-1. Replace the former database.schema setting with database.staging_database and set database.database to the new source name. Choose distinct, fresh targets. Existing dbo and raw installations are left intact.
-2. Generate the seven scripts with python scripts/generate_ddl.py and execute them in order in SSMS. Script 01 creates both databases if absent. Scripts 02 to 05 build the source. Scripts 06 and 07 build staging and views.
-3. Regenerate data with python scripts/generate_data.py to enforce successful Wi-Fi authentication coverage and unique customer start times within each service. For CSV copies of the Parquet run, use python scripts/export_csv.py.
-4. Load clean files with python scripts/load_sqlserver.py and staging with python scripts/load_sqlserver.py --raw. Each destination must be empty before its first load. Neither script truncates an existing table.
-
-## Row classification
-
-ImpactGraph_Staging.raw contains the 34 original table names plus dq_issues, a technical ledger outside source row counts. The rejected and validated schemas have views of the raw tables. EXISTS on table name and primary key prevents duplicate issues from multiplying rows. Validated means no injected issue on that row. A related parent can still be rejected. Use the clean source for referentially complete analysis. These views rely on the simulator's ledger and do not independently detect arbitrary real-world errors.
-
-For each staging table the raw count equals the validated count plus the rejected count. Check this in ImpactGraph_Staging after the raw load.
-
-```sql
-SELECT (SELECT COUNT_BIG(*) FROM raw.cdr_call_records) AS all_calls,
-       (SELECT COUNT_BIG(*) FROM validated.cdr_call_records) AS unaffected,
-       (SELECT COUNT_BIG(*) FROM rejected.cdr_call_records) AS affected
-```
+1. Run python scripts/generate_ddl.py. Execute scripts 01 to 05 in order against a fresh target in SSMS or sqlcmd. Earlier installations with stricter constraints require a fresh source target. The scripts never drop existing objects.
+2. Use python scripts/generate_data.py to create source files if needed. The default configuration injects defects into 30% of the rows. Existing generated files can be reused without regeneration.
+3. Run python scripts/load_sqlserver.py from the project root. The loader checks the SHA-256 hashes of the 34 source files using the manifest. It writes the configured CSV or Parquet files in output/data directly to the domain tables and preserves every row. The optional CSV export folder is a separate copy.
+4. Build downstream ETL against these tables. Only primary keys and SQL types are enforced. Non-key fields allow nulls. Foreign keys and business uniqueness remain logical expectations in config/schema.json. Non-unique indexes support joins, including joins that reveal missing parents. No rows are filtered, repaired or assigned a quality label by SQL.
 
 ## File stem to source table
 

@@ -1,5 +1,7 @@
 # ImpactGraph
 
+[Step-by-step SQL Server ingestion guide](docs/INGESTION_GUIDE.md) | [Read-only verification query](docs/verify_source.sql)
+
 **Telecom Incident Correlation & Customer Impact Intelligence**
 
 ImpactGraph brings network performance metrics, Call Detail Records (CDRs), and customer complaints together to help telecom teams detect network incidents, understand who is affected, and track service quality against business-customer SLAs.

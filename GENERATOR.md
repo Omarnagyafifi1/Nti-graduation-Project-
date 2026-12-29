@@ -1,6 +1,8 @@
 # ImpactGraph | Egyptian telecom simulation
 
-Use this project to trace a degraded tower through calls, complaints and business service agreements. The default run produces 3,000,000 logical source rows across 34 tables. Each row has two representations. Use `output/clean` for joins or `output/data` for remediation exercises. Never concatenate them as separate observations.
+[Step-by-step SQL Server ingestion guide](docs/INGESTION_GUIDE.md) | [Read-only verification query](docs/verify_source.sql)
+
+Use this project to trace a degraded tower through calls, complaints and business service agreements. The default run produces 3,000,000 logical source rows across 34 tables. Each row has two representations. Load `output/data` into the source database. Keep `output/clean` for local comparison. Never concatenate them as separate observations.
 
 [Schema decisions](docs/SCHEMA_RECONCILIATION_REPORT.md) | [Generation design](docs/DATA_GENERATION_DESIGN.md) | [Quality rules](docs/DATA_QUALITY_DESIGN.md)
 
@@ -21,7 +23,7 @@ python scripts/validate_data.py
 
 The geography step downloads the public GeoNames Egypt archive once. If the download times out, save [EG.zip](https://download.geonames.org/export/dump/EG.zip) in the project root and supply the local archive as `python scripts/prepare_geography.py EG.zip`. Source data and local reference files stay outside Git. The SQL folder contains schema definitions only.
 
-Alternatively run `python scripts/run_all.py` to write DDL, generate files and validate. Neither generation command loads a database. Both overwrite matching files. Use a separate output parent directory for each run to preserve reports. A 10,000-row test needs only a change to generation.total_records and a new output.directory such as sample/data. Every script accepts --config.
+Alternatively run `python scripts/run_all.py` to write DDL, generate files and validate. Neither generation command loads a database. Both overwrite matching files. Use a separate output parent directory for each run to preserve reports. A 10,000-row test needs only a change to generation.total_records and a new output.directory such as sample/data. The generation, validation, DDL and loading commands accept --config. The geography and CSV utilities have separate arguments.
 
 ## Configuration and processing
 

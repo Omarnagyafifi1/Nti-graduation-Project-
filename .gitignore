@@ -19,11 +19,16 @@ logs/
 *.zip
 *.bak
 *.mdf
+*.ndf
 *.ldf
+*.trn
 *.log
 *.pdf
 *.env.*
 .env*
+!/.env.example
+/raw/
+/backups/
 *.pem
 *.key
 *.pfx

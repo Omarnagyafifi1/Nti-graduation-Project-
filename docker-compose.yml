@@ -1,0 +1,62 @@
+name: impactgraph
+
+services:
+  db:
+    build: ./docker/database
+    platform: linux/amd64
+    restart: unless-stopped
+    stop_grace_period: 60s
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:${SQL_PORT:-1433}:1433"
+    volumes:
+      - sql_data:/var/opt/mssql
+      - backup_work:/var/opt/impactgraph-backups
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          SQLCMDPASSWORD="$$MSSQL_SA_PASSWORD" /opt/mssql-tools18/bin/sqlcmd
+          -S localhost -U sa -C -b -l 4 -Q "SET NOCOUNT ON; SELECT 1" >/dev/null
+      start_period: 45s
+      interval: 10s
+      timeout: 6s
+      retries: 12
+    logging: &logging
+      driver: local
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  ingest:
+    build:
+      context: .
+      dockerfile: docker/ingestion/Dockerfile
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:?Set MSSQL_SA_PASSWORD in .env}
+      IMPACTGRAPH_PASSWORD: ${IMPACTGRAPH_PASSWORD:?Set IMPACTGRAPH_PASSWORD in .env}
+    volumes:
+      - backup_work:/var/opt/impactgraph-backups
+      - ./backups:/backups
+      - type: bind
+        source: ./raw
+        target: /raw
+        read_only: true
+        bind:
+          create_host_path: false
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    logging: *logging
+
+volumes:
+  sql_data: {}
+  backup_work: {}

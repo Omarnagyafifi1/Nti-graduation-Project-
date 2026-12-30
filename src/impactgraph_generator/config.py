@@ -2,32 +2,9 @@ import json, re
 from pathlib import Path
 from datetime import datetime
 import yaml
-import pyarrow as pa
+from .source_schema import ROOT, SCHEMA, TYPES, arrow, check
 
-ROOT = Path(__file__).resolve().parents[2]
-SCHEMA = json.loads((ROOT / "config/schema.json").read_text())
 GEO = json.loads((ROOT / "data/reference/egypt_geography.json").read_text())
-TYPES = {
-    "INT": pa.int32(),
-    "BIGINT": pa.int64(),
-    "DATE": pa.date32(),
-    "DATETIME2(3)": pa.timestamp("ms"),
-    "DECIMAL(18,4)": pa.decimal128(18, 4),
-    "FLOAT": pa.float64(),
-    "NVARCHAR(255)": pa.string(),
-    "VARCHAR(20)": pa.string(),
-}
-
-
-def arrow(t):
-    return pa.schema(
-        [pa.field(k, TYPES[v], nullable=n) for k, (v, n, _) in SCHEMA[t].items()]
-    )
-
-
-def check(condition, message):
-    if not condition:
-        raise ValueError(message)
 
 
 def load(path="config/config.yaml"):

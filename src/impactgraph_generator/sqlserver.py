@@ -3,7 +3,7 @@ import json
 from .pipeline import digest
 from pathlib import Path
 import sqlalchemy as sa
-from .config import SCHEMA, arrow, check
+from .source_schema import SCHEMA, DOMAINS, source_name, arrow, check
 from .storage import paths, read, raw_schema
 
 
@@ -18,22 +18,6 @@ def ordered():
         check(ready, "Cyclic schema")
         yield from ready
         done.update(ready)
-
-
-DOMAINS = {
-    "crm": "crm",
-    "cdr": "cdr",
-    "inv": "inventory",
-    "network": "monitoring",
-    "sla": "monitoring",
-    "pipeline": "audit",
-}
-
-
-def source_name(table):
-    prefix, short = table.split("_", 1)
-    local = short if prefix in ("crm", "cdr", "inv") else table
-    return f"[{DOMAINS[prefix]}].[{local}]"
 
 
 def ddl(c, directory="sql"):

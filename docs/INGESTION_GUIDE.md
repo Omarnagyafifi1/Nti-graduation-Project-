@@ -1,5 +1,7 @@
 # ImpactGraph | Load the source database on Windows
 
+**Using Docker Desktop with the team's raw CSVs?** Follow the [Docker guide](DOCKER.md). This page covers the native Windows generator and loader only.
+
 Load 34 SQL Server tables with 3,000,000 synthetic rows, including 900,000 rows with intentional defects. The team can then develop ETL against the original source values. This guide uses PowerShell for Python commands and SQL Server Management Studio (SSMS) for SQL.
 
 **Already have a populated database?** Start at [Step 5](#5-check-the-target-before-loading). If the counts match, skip the load. Never run the loader again just to check its status.

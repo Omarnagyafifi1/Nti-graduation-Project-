@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 from unittest.mock import patch
 import pytest
 import pyarrow.parquet as pq
@@ -21,6 +22,7 @@ def cfg(tmp_path):
 
 def test_plan(cfg):
     assert len(SCHEMA) == 34 and sum(plan(load()).values()) == 3000000
+    assert json.loads(Path("config/source_counts.json").read_text()) == plan(load())
     assert sum(len(x) for x in SCHEMA.values()) > 280
     for t, x in SCHEMA.items():
         assert not arrow(t)[0].nullable

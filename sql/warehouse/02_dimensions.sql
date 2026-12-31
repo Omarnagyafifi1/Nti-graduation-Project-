@@ -1,0 +1,3 @@
+-- Shared date, area, tower, customer, contract and target dimensions.
+-- Use surrogate keys and non-overlapping validity periods for historical changes.
+-- Use the dimension version effective at event time.

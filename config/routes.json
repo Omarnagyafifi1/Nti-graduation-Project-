@@ -1,0 +1,60 @@
+{
+  "baseline": {
+    "tables": "all_34_once",
+    "writers": "paused_until_verified"
+  },
+  "direct": [
+    {
+      "history": "monitoring.network_metrics",
+      "topic": "network.metrics",
+      "key": "tower_id"
+    },
+    {
+      "history": "cdr.call_records",
+      "topic": "cdr.call_records",
+      "key": "call_id"
+    }
+  ],
+  "cdc": [
+    {
+      "table": "crm.complaints",
+      "key": "complaint_id"
+    },
+    {
+      "table": "monitoring.network_incidents",
+      "key": "incident_id"
+    }
+  ],
+  "batch": [
+    "audit.pipeline_audit_log",
+    "cdr.apn_profiles",
+    "cdr.call_events",
+    "cdr.call_failure_reasons",
+    "cdr.data_disconnect_reasons",
+    "cdr.data_session_events",
+    "cdr.data_sessions",
+    "cdr.data_usage_records",
+    "cdr.network_types",
+    "cdr.wifi_auth_events",
+    "cdr.wifi_auth_failure_reasons",
+    "cdr.wifi_disconnect_reasons",
+    "cdr.wifi_sessions",
+    "cdr.wifi_usage_records",
+    "crm.contract_sla_targets",
+    "crm.contracts",
+    "crm.customers",
+    "crm.interactions",
+    "crm.subscriptions",
+    "inventory.areas",
+    "inventory.asset_status_history",
+    "inventory.cells",
+    "inventory.network_assets",
+    "inventory.sites",
+    "inventory.towers",
+    "monitoring.network_metric_thresholds",
+    "monitoring.sla_breach_evidence",
+    "monitoring.sla_breaches",
+    "monitoring.sla_measurements",
+    "monitoring.sla_penalties"
+  ]
+}

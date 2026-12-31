@@ -1,0 +1,3 @@
+-- Run, task attempt, recovery, reconciliation and publication log contracts.
+-- Publication key: task, input range, source version and rule version.
+-- Do not use the attempt number as the publication key.

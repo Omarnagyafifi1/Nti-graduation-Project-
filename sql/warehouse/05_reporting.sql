@@ -1,0 +1,3 @@
+-- Superset read-only views for incidents, impact, SLA and pipeline health.
+-- Only expose the last verified release and its freshness timestamp.
+-- Keep possible complaint associations separate from confirmed affected calls.

@@ -1,0 +1,4 @@
+-- SQL Server preflight plan. No changes to the existing source.
+-- Check Agent, existing capture jobs, retention and permissions.
+-- Scope: crm.complaints and monitoring.network_incidents only.
+-- Verify baseline and initial LSN before allowing new writes.

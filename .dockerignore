@@ -1,0 +1,12 @@
+**
+!docker/
+!docker/**
+!src/
+!src/impactgraph/
+!src/impactgraph/*.py
+!config/
+!config/routes.json
+!dags/
+!dags/*.py
+!tools/
+!tools/check_network.py

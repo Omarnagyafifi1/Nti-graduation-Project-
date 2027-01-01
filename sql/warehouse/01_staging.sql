@@ -1,0 +1,3 @@
+-- PostgreSQL staging and quarantine contract.
+-- Keep the event ID, source key, source version, event time and ingestion time.
+-- Keep raw file or Kafka coordinates and a reason code on each rejection.

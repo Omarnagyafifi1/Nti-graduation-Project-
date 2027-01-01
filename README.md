@@ -1,10 +1,123 @@
 # ImpactGraph
 
-**Telecom Incident Correlation & Customer Impact Intelligence**
+**Telecom incident correlation and customer impact intelligence**
 
-ImpactGraph brings network performance metrics, Call Detail Records (CDRs), and customer complaints together to help telecom teams detect network incidents, understand who is affected, and track service quality against business-customer SLAs.
+ImpactGraph connects tower performance, call records and complaints to show where a network incident happened, who it affected and which service commitments are at risk.
 
-> **Project status:** Project overview and initial documentation. Implementation and setup instructions will be added as the system is developed.
+**On-premises setup in code.** This branch contains seven Dockerfiles, Compose networks and storage, connection templates and the interfaces for future jobs. The diagram shows the target system. The pipeline, CDC registration, Airflow schedules and dashboards are still to be implemented.
+
+[File tree](#file-tree) · [Setup and networks](infra/README.md) · [Source routes](config/routes.json) · [Recovery plan](#recovery-plan) · [Acceptance cases](tests/acceptance.md)
+
+[![ImpactGraph on-premises data flow with direct Kafka events, SQL Server CDC and batch ingestion](assets/impactgraph-platform.png)](assets/impactgraph-platform.png)
+
+## How data enters the platform
+
+The [existing SQL Server project](https://github.com/Omarnagyafifi1/Nti-graduation-Project-/tree/18566fdf84772231496e68dff602c25e3a9a1066) owns one database, `ImpactGraph_Source`. Both SQL routes read that database. The platform has its own Compose project and volumes.
+
+| Route | Input | Planned path after the historical load |
+| --- | --- | --- |
+| Direct Kafka | New tower metrics and completed calls | Python → local SQLite outbox → `network.metrics` and `cdr.call_records` → Spark Structured Streaming |
+| CDC | Inserts, updates and deletes in `crm.complaints` and `monitoring.network_incidents` | SQL Server Agent and CDC → Debezium on Kafka Connect → two Kafka topics → Spark Structured Streaming |
+| Batch | 30 tables including towers, customers, contracts and SLA targets | Airflow schedules a finite Spark JDBC extraction from SQL Server |
+
+Load all 34 tables once with writers paused. Verify the baseline and the CDC start position before releasing new writes. After cutover each dataset has one owner in [routes.json](config/routes.json). New direct events bypass SQL Server. The simulator only needs SQL write access for complaints and incidents. The optional source network by itself grants no database credentials.
+
+## File tree
+
+```text
+ImpactGraph/
+├── README.md                         Platform map, ownership and recovery
+├── compose.yaml                      Seven services, profiles, networks and volumes
+├── compose.source.yaml               Optional link to the existing SQL Server network
+├── .env.example                      Empty secret fields and local defaults
+├── .dockerignore                     Limit the files sent to Docker builds
+├── .gitattributes                    Linux line endings for container files
+├── .gitignore                        Exclude credentials, raw data and runtime state
+├── docker/
+│   ├── kafka/
+│   │   └── Dockerfile                Single KRaft broker image
+│   ├── connect/
+│   │   ├── Dockerfile                Debezium Connect worker
+│   │   └── check-connect.sh          Check the SQL Server connector plugin
+│   ├── simulator/
+│   │   ├── Dockerfile                Python client with persistent outbox path
+│   │   └── requirements.txt          Kafka and SQL Server client packages
+│   ├── spark/
+│   │   ├── Dockerfile                Spark client with bundled drivers
+│   │   └── pom.xml                   Spark Kafka, SQL Server and PostgreSQL dependencies
+│   ├── postgres/
+│   │   ├── Dockerfile                PostgreSQL warehouse and metadata server
+│   │   └── init.sh                   Create databases, roles and schemas on first boot
+│   ├── airflow/
+│   │   └── Dockerfile                Local scheduler and UI with DAG placeholders
+│   └── superset/
+│       ├── Dockerfile                BI image with PostgreSQL driver
+│       ├── start.sh                  Migrate metadata, initialize roles and start web UI
+│       └── superset_config.py        Metadata connection and application secret
+├── config/
+│   └── routes.json                   Historical, direct, CDC and recurring table lists
+├── infra/
+│   ├── README.md                     Profiles, DNS, port map and future startup steps
+│   └── debezium/
+│       └── sqlserver.json.example    Two-table CDC template with placeholders
+├── src/
+│   └── impactgraph/
+│       ├── __init__.py               Package boundary with no startup side effects
+│       ├── simulator.py              Plan synthetic incident rounds and SQL changes
+│       ├── outbox.py                 Track pending event IDs and broker acknowledgements
+│       ├── producer.py               Send the two direct feeds to Kafka
+│       ├── stream.py                 Decode direct and CDC messages, checkpoint each query
+│       ├── batch.py                  Extract snapshots and verify manifests
+│       ├── quality.py                Classify duplicates and invalid records
+│       ├── correlation.py            Link incident evidence and count affected entities
+│       ├── sla.py                    Evaluate contract targets for each period
+│       ├── warehouse.py              Publish verified data and log the transaction
+│       └── recovery.py               Plan bounded replays and reconcile the result
+├── dags/
+│   ├── batch_load.py                 Planned baseline and scheduled load workflow
+│   └── reprocess.py                  Planned recovery workflow for a selected range
+├── sql/
+│   ├── source/
+│   │   └── cdc_preflight.sql         SQL Server readiness checklist
+│   └── warehouse/
+│       ├── 01_staging.sql            Raw provenance and quarantine fields
+│       ├── 02_dimensions.sql         Shared dimensions and historical versions
+│       ├── 03_facts.sql              Five fact grains and two incident bridges
+│       ├── 04_operations.sql         Run, attempt and publication records
+│       └── 05_reporting.sql          Read-only reporting views
+├── tools/
+│   ├── init_env.py                   Generate a private .env once
+│   └── check_network.py              Probe DNS and TCP from a client container
+├── tests/
+│   └── acceptance.md                 Failure scenarios and expected results
+└── assets/
+    ├── impactgraph-platform.png      Full-resolution platform diagram
+    └── NOTICE.md                     Icon credits and license
+```
+
+The modules in `src/impactgraph/` define function signatures and deliberately raise `NotImplementedError`. The DAG files register no tasks. The SQL files under `sql/` are design notes. The separate [PostgreSQL initializer](docker/postgres/init.sh) provisions empty schemas and accounts when a fresh platform database starts.
+
+## Warehouse design
+
+Spark will keep Parquet input by route, validate records and isolate rejects. The PostgreSQL design uses four schemas. Data moves from `stg` to the dimensional model in `dw`, with publication history in `ops`. Superset reads verified views in `mart`.
+
+Use Kimball stars for the first release. Each fact has a clear grain, one metric observation, completed call, complaint lifecycle, incident lifecycle or SLA result per contract, target and period. Shared time, geography, tower and customer dimensions let reports compare these processes. Separate incident-to-tower and incident-to-evidence bridges prevent calls and complaints from multiplying in a join.
+
+A single wide table would mix grains. A separate Data Vault core would add hubs, links, satellites and a second transformation into reporting marts. Reconsider that extra layer if independently changing source systems need a unified, historized integration model. For the current sources, versioned dimensions, retained inputs and publication logs cover the planned reporting and replay needs.
+
+## Recovery plan
+
+| Failure | State to preserve | How to resume safely |
+| --- | --- | --- |
+| Direct send interrupted | Outbox and stable event IDs | Retry unacknowledged IDs and deduplicate before publication. |
+| Connect or SQL Server unavailable | SQL Server CDC retention, LSN, Connect offsets and schema history | Resume from saved offsets. If the position expired, record the gap and reconcile a controlled backfill. A current snapshot cannot recreate every missed change. |
+| Kafka or Spark interrupted | Broker log, per-query checkpoints and raw Parquet | Resume each query separately. Replay archived ranges if offsets expired. Block publication for uncovered gaps. |
+| Batch extraction incomplete | Snapshot ID, manifest, counts and checksums | Retry missing partitions from the same snapshot or replace the entire snapshot. Keep the last verified release visible. |
+| Invalid input or processing failure | Quarantine reason, raw input and rule version | Correct the rule or source, replay only the affected range and compare counts. |
+| Warehouse commit or DAG retry | Stable publication key and per-attempt history | Check for an existing commit before merging. Commit the publication record and data together. |
+| Dashboard or host loss | Verified release, metadata, secrets and independent backups | Restore and verify before reopening dashboards. Display the last successful refresh time. |
+
+The recovery table describes implementation requirements. One host and one Kafka broker have a shared failure risk. Named volumes help with container replacement. Host loss requires independently stored backups and a tested restore.
 
 ## The problem
 
@@ -19,70 +132,6 @@ Telecom operational data is often split across separate systems. An unusual netw
 - Support controlled recovery and reprocessing of failed pipeline tasks.
 - Evaluate business-customer service availability and incident resolution against contractual SLA terms.
 - Present incidents, customer impact, pipeline health, recovery history, and SLA compliance in an interactive dashboard.
-
-## How it works
-
-1. **Collect** source data from network performance metrics, CDRs, and complaint records.
-2. **Prepare** the data by validating, cleaning, and transforming it into a consistent format.
-3. **Correlate** abnormal network conditions and related customer events using time, tower ID, and geographic proximity.
-4. **Measure impact** by identifying affected locations and towers, failed calls, and relevant complaints.
-5. **Audit and recover** pipeline executions, recording run and task status, timestamps, and error details to support investigation and reprocessing.
-6. **Monitor SLAs** by comparing observed service availability and incident resolution times with each business customer's contractual commitments.
-7. **Explore** the resulting operational picture through a unified dashboard.
-
-## Key capabilities
-
-### Incident correlation and customer impact
-
-ImpactGraph is designed to connect network anomalies with events from other data sources. Correlated incidents can be reviewed alongside affected towers and locations, failed calls, and customer complaints to help teams assess severity and prioritize response.
-
-### Pipeline auditing and recovery
-
-Pipeline audit history is intended to make execution outcomes traceable. It records successful and failed runs or tasks, relevant timing, and error details. Recovery workflows can use this history to identify failed work and reprocess it without losing visibility into previous attempts.
-
-### Business-customer SLA monitoring
-
-SLA monitoring evaluates service quality against the commitments associated with each business customer. The dashboard is intended to highlight:
-
-- Service availability over the relevant measurement period.
-- Incident resolution times compared with contractual targets.
-- SLA breaches and incidents requiring attention.
-
-Availability calculations, measurement windows, exclusions, and resolution-time targets must follow the applicable customer contract; they should not be assumed to be identical for every customer.
-
-### Interactive dashboard
-
-The planned dashboard provides a unified view of:
-
-- Network incidents, locations, and severity.
-- Affected towers, failed calls, and complaints.
-- Pipeline execution status, errors, and recovery history.
-- Business-customer availability and resolution-time compliance.
-
-## Data domains
-
-| Source | Intended use |
-| --- | --- |
-| Network performance metrics | Detect abnormal service or network conditions |
-| Call Detail Records (CDRs) | Measure call failures and correlate customer impact |
-| Customer complaints | Add customer-reported symptoms and impact context |
-| Tower and geographic data | Relate events by network location and proximity |
-| Business-customer contracts | Define SLA targets and applicable measurement rules |
-| Pipeline audit logs | Track executions, failures, errors, and reprocessing |
-
-## Project structure and setup
-
-The repository is being initialized. Source layout, supported technologies, configuration, and run instructions will be documented here once they are established. No implementation or runnable setup is available yet.
-
-## Roadmap
-
-- Define source data schemas and validation rules.
-- Implement ingestion, cleaning, and transformation for the source datasets.
-- Develop network anomaly detection and event correlation.
-- Add customer-impact measurements and incident severity.
-- Implement pipeline audit logging and failed-task recovery.
-- Add contract-aware business-customer SLA evaluation.
-- Build the interactive dashboard and document deployment and usage.
 
 ## Data handling
 

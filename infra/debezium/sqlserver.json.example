@@ -1,0 +1,16 @@
+{
+  "connector.class": "io.debezium.connector.sqlserver.SqlServerConnector",
+  "tasks.max": "1",
+  "database.hostname": "db",
+  "database.port": "1433",
+  "database.names": "ImpactGraph_Source",
+  "database.user": "<cdc-reader>",
+  "database.password": "<inject-at-deployment>",
+  "database.encrypt": "true",
+  "topic.prefix": "impactgraph",
+  "table.include.list": "crm\\.complaints,monitoring\\.network_incidents",
+  "schema.history.internal.kafka.bootstrap.servers": "kafka:9092",
+  "schema.history.internal.kafka.topic": "impactgraph.schema-history",
+  "snapshot.mode": "no_data",
+  "include.schema.changes": "false"
+}

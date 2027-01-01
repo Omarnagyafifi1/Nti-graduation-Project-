@@ -1,0 +1,21 @@
+# Existing SQL Server container on the original impactgraph project's network.
+# Only the three source clients join this network. No db or ingest service is created.
+services:
+  connect:
+    networks: [source]
+  simulator:
+    networks: [source]
+    environment:
+      SQLSERVER_HOST: db
+      SQLSERVER_PORT: "1433"
+      SQLSERVER_DATABASE: ImpactGraph_Source
+      CHECK_ENDPOINTS: kafka:9092,db:1433
+  spark:
+    networks: [source]
+    environment:
+      SOURCE_JDBC_URL: jdbc:sqlserver://db:1433;databaseName=ImpactGraph_Source;encrypt=true
+      CHECK_ENDPOINTS: kafka:9092,postgres:5432,db:1433
+networks:
+  source:
+    external: true
+    name: ${SOURCE_NETWORK:-impactgraph_default}

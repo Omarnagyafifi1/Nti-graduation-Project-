@@ -1,0 +1,3 @@
+-- One row per metric, final call, complaint lifecycle or incident lifecycle in separate facts.
+-- Store one SLA result per contract, target and measurement period.
+-- Use separate incident-tower and incident-evidence bridges to avoid double counting.

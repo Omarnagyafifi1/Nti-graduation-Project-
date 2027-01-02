@@ -1,15 +1,15 @@
-# Allow only the loader code and its schema contract into the build context.
 **
-!docker/
-!docker/ingestion/
 !docker/ingestion/Dockerfile
 !docker/ingestion/requirements.txt
-!docker/ingestion/*.py
-!src/
-!src/impactgraph_generator/
+!docker/ingestion/raw.py
+!docker/ingestion/database.py
+!docker/ingestion/ingest.py
 !src/impactgraph_generator/source_schema.py
-!config/
 !config/schema.json
 !config/source_counts.json
-!sql/
-!sql/0[1-5]_*.sql
+tmp/
+raw/
+backups/
+.env
+output/
+.runtime/

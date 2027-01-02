@@ -1,25 +1,18 @@
 # ImpactGraph
 
-[Docker setup and recovery](docs/DOCKER.md) | [Native Windows ingestion](docs/INGESTION_GUIDE.md) | [Verification SQL](docs/verify_source.sql)
+## PostgreSQL source databases
+
+[Docker setup, DBeaver connections and recovery](docs/DOCKER.md)
+
+Place the 34 exported CSVs in raw/, configure .env from .env.example and run `docker compose up -d --build`. Follow `docker compose logs -f ingest` until COMMITTED or UNCHANGED. Connect to impactgraph_cdr, impactgraph_crm and impactgraph_network on 127.0.0.1 port 15432. Inventory and monitoring share the network database in separate schemas.
+
+[Docker setup and recovery](docs/DOCKER.md) | [Native Windows ingestion](docs/INGESTION_GUIDE.md) | [Legacy SQL Server checks](docs/verify_source.sql)
 
 **Telecom Incident Correlation & Customer Impact Intelligence**
 
 ImpactGraph brings network performance metrics, Call Detail Records (CDRs), and customer complaints together to help telecom teams detect network incidents, understand who is affected, and track service quality against business-customer SLAs.
 
 [Synthetic telecom generator](GENERATOR.md) includes setup, validation, CSV export and optional SQL Server loading. All datasets are generated locally.
-
-## Run the source locally with Docker
-
-Use Docker Desktop in Linux container mode. Extract the team's 34 CSV files directly into `raw/` beside `docker-compose.yml`. Copy `.env.example` to `.env`, set two different strong passwords and choose an available port. Run the following in the repository folder.
-
-```powershell
-docker compose up -d
-docker compose logs -f ingest
-```
-
-Wait for `COMMITTED` or `UNCHANGED`. In SSMS connect to `127.0.0.1,1433` (or your configured port) using SQL Server Authentication, `impactgraph_reader`, the `IMPACTGRAPH_PASSWORD` value and database `ImpactGraph_Source`. Trust the local container certificate.
-
-The standard delivery contains 3,000,000 rows and preserves the source defects for ETL exercises. Starting with a changed CSV bundle automatically backs up and replaces the source rows, including local edits. Read the [Docker guide](docs/DOCKER.md) before refreshing or restoring.
 
 ## The problem
 

@@ -15,8 +15,8 @@ def exercise(directory):
     project = "ig-test-" + uuid.uuid4().hex[:12]
     env = dict(
         os.environ,
-        SQL_PORT="0",
-        MSSQL_SA_PASSWORD="Ig7!" + secrets.token_hex(16),
+        PG_PORT="0",
+        POSTGRES_PASSWORD="Ig7!" + secrets.token_hex(16),
         IMPACTGRAPH_PASSWORD="Ig8!" + secrets.token_hex(16),
     )
     csv_dir = directory / "raw"
@@ -72,17 +72,19 @@ def exercise(directory):
             raise RuntimeError(f"Unexpected status for {args[0]}: {output[-1800:]}")
         return output
 
-    def sql(query, database="ImpactGraph_Source"):
+    def sql(query, database="impactgraph_network"):
         return compose(
             "exec",
             "-T",
-            "db",
-            "sh",
-            "-c",
-            'SQLCMDPASSWORD="$MSSQL_SA_PASSWORD" /opt/mssql-tools18/bin/sqlcmd '
-            '-C -b -U sa -S localhost -d "$1" -Q "$2"',
-            "sql",
+            "postgres",
+            "psql",
+            "-U",
+            "postgres",
+            "-d",
             database,
+            "-v",
+            "ON_ERROR_STOP=1",
+            "-Atc",
             query,
         )
 
@@ -100,7 +102,7 @@ def exercise(directory):
         original = area.read_bytes()
         query = "SELECT area_name FROM inventory.areas WHERE area_id = 1"
         sql("UPDATE inventory.areas SET area_name='LocalEdit' WHERE area_id = 1")
-        compose("up", "-d", "--force-recreate", "db")
+        compose("up", "-d", "--force-recreate", "postgres")
         start("UNCHANGED")
         assert "LocalEdit" in sql(query)
         area.unlink()
@@ -114,7 +116,7 @@ def exercise(directory):
             "python",
             "ingest",
             "-c",
-            "import database, ingest; database.ARCHIVE=database.Path('/no-such-dir'); ingest.main()",
+            "import ingest; ingest.ARCHIVE=ingest.Path('/no-such-dir'); ingest.main()",
             failure=True,
         )
         assert "no-such-dir" in failure, failure
@@ -124,8 +126,8 @@ def exercise(directory):
             "ALTER TABLE inventory.areas ADD CONSTRAINT fail_load CHECK (area_name <> 'Updated')"
         )
         result = compose("run", "--rm", "ingest", failure=True)
-        if "547" not in result:
-            print(compose("logs", "--tail", "12", "db"))
+        if "23514" not in result:
+            print(compose("logs", "--tail", "12", "postgres"))
             raise RuntimeError(result)
         assert "LocalEdit" in sql(query)
         sql("ALTER TABLE inventory.areas DROP CONSTRAINT fail_load")
@@ -133,19 +135,17 @@ def exercise(directory):
         start("COMMITTED")
         assert "Updated" in sql(query)
         start("UNCHANGED")
-        snapshots = list(backups.glob("*.bak"))
+        snapshots = [
+            p
+            for p in backups.iterdir()
+            if p.is_dir() and not p.name.endswith(".partial")
+        ]
         assert len(snapshots) == 2
         print(compose("run", "--rm", "ingest", "restore", snapshots[0].name).strip())
-        assert "LocalEdit" in sql(query, "ImpactGraph_Restored")
+        assert "LocalEdit" in sql(query, "impactgraph_network_restored")
         assert "Updated" in sql(query)
         assert "Refusing" in compose(
-            "run",
-            "--rm",
-            "ingest",
-            "restore",
-            snapshots[0].name,
-            "--as-source",
-            failure=True,
+            "run", "--rm", "ingest", "restore", snapshots[0].name, failure=True
         )
         print("PASS: isolated refresh, recovery and overwrite protection.")
     finally:

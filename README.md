@@ -1,5 +1,36 @@
 # ImpactGraph
 
+## Run the three PostgreSQL sources
+
+Open [sources/postgres](sources/postgres) for the standalone source project. From the repository root, run these commands in PowerShell.
+
+```powershell
+Set-Location sources/postgres
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+notepad .env
+```
+
+Set two distinct passwords in this folder's `.env`. Place the 34 extracted CSVs directly in `sources/postgres/raw/`. Run the following from the same terminal.
+
+```powershell
+docker compose up -d --build
+docker compose logs -f --tail 10 ingest
+```
+
+Wait for `COMMITTED` or `UNCHANGED`. Connect to `127.0.0.1:15432` as `impactgraph_reader` using `IMPACTGRAPH_PASSWORD`. See the [DBeaver and recovery guide](sources/postgres/docs/DOCKER.md).
+
+| Database | Tables | Source schemas |
+|---|---:|---|
+| impactgraph_cdr | 14 | cdr |
+| impactgraph_crm | 6 | crm, including contracts and contract_sla_targets |
+| impactgraph_network | 14 | inventory, monitoring and audit |
+
+The monitoring schema contains `sla_measurements`, `sla_breaches`, `sla_breach_evidence` and `sla_penalties`. Read each database through its own connection.
+
+## Platform scaffold
+
+The root Compose project below has its own warehouse and legacy SQL Server integration. Its optional CDC and JDBC templates still target SQL Server. Starting the PostgreSQL sources does not register connectors or start the platform.
+
 **Telecom incident correlation and customer impact intelligence**
 
 ImpactGraph connects tower performance, call records and complaints to show where a network incident happened, who it affected and which service commitments are at risk.

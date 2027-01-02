@@ -1,0 +1,15 @@
+**
+!docker/ingestion/Dockerfile
+!docker/ingestion/requirements.txt
+!docker/ingestion/raw.py
+!docker/ingestion/database.py
+!docker/ingestion/ingest.py
+!src/impactgraph_generator/source_schema.py
+!config/schema.json
+!config/source_counts.json
+tmp/
+raw/
+backups/
+.env
+output/
+.runtime/

@@ -1,0 +1,47 @@
+name: impactgraph-pg
+services:
+  postgres:
+    image: postgres:17@sha256:223efeb196329b55b3b9a13db144956411dbc18e727e59f681c3e0aede6475cf
+    mem_limit: 768m
+    restart: unless-stopped
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF8 --locale=C"
+    ports:
+      - "127.0.0.1:${PG_PORT:-15432}:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "postgres"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+    logging: &logs
+      driver: local
+      options: {max-size: "10m", max-file: "3"}
+  ingest:
+    build:
+      context: .
+      dockerfile: docker/ingestion/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      IMPACTGRAPH_PASSWORD: ${IMPACTGRAPH_PASSWORD:?Set IMPACTGRAPH_PASSWORD in .env}
+    volumes:
+      - ./backups:/backups
+      - type: bind
+        source: ./raw
+        target: /raw
+        read_only: true
+        bind:
+          create_host_path: false
+    mem_limit: 768m
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: *logs
+volumes:
+  pg_data: {}
